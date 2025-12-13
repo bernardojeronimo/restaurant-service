@@ -35,7 +35,7 @@ feign:
 
 logging:
   level:
-    pt.ulusofona.cd.store.shared.client: DEBUG
+    pt.ulusofona.cd.shared.client: DEBUG
     feign: DEBUG
 
 management:
