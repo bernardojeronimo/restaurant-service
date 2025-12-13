@@ -1,4 +1,4 @@
-package pt.ulusofona.cd.store.model;
+package pt.ulusofona.cd.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -10,12 +10,12 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "supplier")
+@Table(name = "restaurant")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Supplier {
+public class Restaurant {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", columnDefinition = "UUID")
@@ -40,10 +40,6 @@ public class Supplier {
     @Pattern(regexp = "^\\+?[1-9]\\d{1,14}$", message = "Phone number must be valid")
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
-
-    @Size(max = 50)
-    @Column(name = "contact_person", length = 50)
-    private String contactPerson;
 
     @Size(max = 20)
     @Column(name = "tax_number", unique = true, length = 20)

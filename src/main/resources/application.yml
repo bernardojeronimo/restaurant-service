@@ -23,11 +23,6 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
-
-supplier:
-  events:
-    supplier-deactivated-events: supplier-deactivated-events
-
 feign:
   client:
     config:

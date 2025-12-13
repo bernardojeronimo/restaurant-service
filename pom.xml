@@ -14,12 +14,12 @@
     </parent>
 
     <groupId>pt.ulusofona.cd</groupId>
-    <artifactId>supplier-service</artifactId>
+    <artifactId>restaurant-service</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Supplier Service</name>
-    <description>Supplier management microservice</description>
+    <name>restaurant Service</name>
+    <description>restaurant management microservice</description>
 
     <properties>
         <java.version>24</java.version>

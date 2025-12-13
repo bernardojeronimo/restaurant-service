@@ -1,4 +1,4 @@
-package pt.ulusofona.cd.store.exception;
+package pt.ulusofona.cd.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,10 +12,10 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(SupplierNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleSupplierNotFoundException(SupplierNotFoundException ex) {
+    @ExceptionHandler(RestaurantNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleRestaurantNotFoundException(RestaurantNotFoundException ex) {
         Map<String, Object> error = new HashMap<>();
-        error.put("error", "Supplier Not Found");
+        error.put("error", "Restaurant Not Found");
         error.put("message", ex.getMessage());
         error.put("timestamp", Instant.now());
         error.put("status", HttpStatus.NOT_FOUND.value());
