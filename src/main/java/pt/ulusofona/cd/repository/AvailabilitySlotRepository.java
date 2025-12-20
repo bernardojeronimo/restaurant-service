@@ -5,11 +5,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import pt.ulusofona.cd.model.AvailabilitySlot;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySlot, UUID> {
     Optional<AvailabilitySlot> findBySeatsAvailable(@Min(0) int seatsAvailable);
-
+    List<AvailabilitySlot> findByRestaurantIdAndDate(UUID restaurantId, LocalDate dateAbl);
 }

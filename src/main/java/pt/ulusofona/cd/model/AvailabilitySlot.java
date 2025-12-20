@@ -1,7 +1,6 @@
 package pt.ulusofona.cd.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import java.time.Instant;
@@ -40,7 +39,7 @@ public class AvailabilitySlot {
 
     @Min(0)
     @NotNull(message = "Capacity required")
-    @Column(nullable = false)
+    @Column(name = "capacity", nullable = false)
     private int capacity;
 
     @Min(0)

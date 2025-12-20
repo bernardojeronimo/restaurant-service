@@ -8,4 +8,6 @@ import java.util.UUID;
 
 @Repository
 public interface MenuItemRepository extends JpaRepository<Restaurant, UUID> {
+    boolean existsByName(String name);
+    
 }
