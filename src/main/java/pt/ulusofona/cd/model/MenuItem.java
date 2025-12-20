@@ -1,4 +1,4 @@
 package pt.ulusofona.cd.model;
 
-public class MenuItems {
+public class MenuItem {
 }

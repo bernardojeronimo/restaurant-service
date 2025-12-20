@@ -1,4 +1,4 @@
 package pt.ulusofona.cd.mapper;
 
-public class MenuItemsMapper {
+public class MenuItemMapper {
 }

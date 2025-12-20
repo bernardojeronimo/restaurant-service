@@ -1,27 +1,33 @@
 package pt.ulusofona.cd.mapper;
 
+import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
+import pt.ulusofona.cd.dto.restaurant.RestaurantResponse;
 import pt.ulusofona.cd.model.Restaurant;
 
 public class RestaurantMapper {
 
-    public static Restaurant toEntity() {
+    public static Restaurant toEntity(RestaurantRequest dto) {
         Restaurant s = new Restaurant();
+        s.setRestaurantName(dto.getRestaurantName());
+        s.setEmail(dto.getEmail());
+        s.setAddress(dto.getAddress());
+        s.setPhoneNumber(dto.getPhoneNumber());
+        s.setTaxNumber(dto.getTaxNumber());
+        s.setCountry(dto.getCountry());
+        s.setCity(dto.getCity());
         return s;
     }
 
-  /*  public static RestaurantResponse toResponse(Restaurant entity) {
+    public static RestaurantResponse toResponse(Restaurant entity) {
         RestaurantResponse r = new RestaurantResponse();
         r.setId(entity.getId());
-        r.setCompanyName(entity.getCompanyName());
+        r.setRestaurantName(entity.getRestaurantName());
         r.setEmail(entity.getEmail());
         r.setAddress(entity.getAddress());
         r.setPhoneNumber(entity.getPhoneNumber());
-        r.setContactPerson(entity.getContactPerson());
         r.setTaxNumber(entity.getTaxNumber());
         r.setCountry(entity.getCountry());
         r.setCity(entity.getCity());
-        r.setEstablishedDate(entity.getEstablishedDate());
-        r.setActive(entity.isActive());
         return r;
-    }*/
+    }
 }

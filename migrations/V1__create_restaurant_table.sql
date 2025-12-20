@@ -7,7 +7,6 @@ CREATE TABLE IF NOT EXISTS restaurant (
     tax_number VARCHAR(20) UNIQUE,
     country VARCHAR(50),
     city VARCHAR(50),
-    established_date VARCHAR(10),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );

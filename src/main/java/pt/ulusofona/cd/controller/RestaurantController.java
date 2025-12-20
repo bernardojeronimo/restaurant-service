@@ -1,14 +1,65 @@
 package pt.ulusofona.cd.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
+import pt.ulusofona.cd.dto.restaurant.RestaurantResponse;
+import pt.ulusofona.cd.mapper.RestaurantMapper;
+import pt.ulusofona.cd.model.Restaurant;
 import pt.ulusofona.cd.service.RestaurantService;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/restaurant")
 @RequiredArgsConstructor
 public class RestaurantController {
 
-    private final RestaurantService RestaurantService;
+    private final RestaurantService service;
+
+    @PostMapping
+    public ResponseEntity<RestaurantResponse> create(
+            @Valid @RequestBody RestaurantRequest request
+    ) {
+        Restaurant created = service.createRestaurant(request);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(RestaurantMapper.toResponse(created));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RestaurantResponse> getById(@PathVariable UUID id) {
+        Restaurant Restaurant = service.getRestaurantById(id);
+        return ResponseEntity.ok(RestaurantMapper.toResponse(Restaurant));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<RestaurantResponse>> getAll() {
+        List<Restaurant> Restaurants = service.getAllRestaurants();
+        List<RestaurantResponse> responseList = Restaurants.stream()
+                .map(RestaurantMapper::toResponse)
+                .toList();
+
+        return ResponseEntity.ok(responseList);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<RestaurantResponse> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody RestaurantRequest request
+    ) {
+        Restaurant updated = service.updateRestaurant(id, request);
+        return ResponseEntity.ok(RestaurantMapper.toResponse(updated));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        service.deleteRestaurant(id);
+        return ResponseEntity.noContent().build();
+    }
 }

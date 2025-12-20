@@ -11,8 +11,7 @@ import java.util.UUID;
 @Repository
 public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
     Optional<Restaurant> findByEmail(String email);
-    List<Restaurant> findByIsActiveTrue();
     List<Restaurant> findByCountry(String country);
-    List<Restaurant> findByCompanyNameContainingIgnoreCase(String companyName);
+    List<Restaurant> findByRestaurantNameContainingIgnoreCase(String restaurantName);
 
 }

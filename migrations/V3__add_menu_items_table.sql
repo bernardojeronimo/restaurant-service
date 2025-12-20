@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS menu_items (
+CREATE TABLE IF NOT EXISTS menu_item (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     restaurant_id UUID NOT NULL,
     name_menu VARCHAR(255) NOT NULL,
@@ -13,5 +13,5 @@ CREATE TABLE IF NOT EXISTS menu_items (
                         FOREIGN KEY (restaurant_id)
                         REFERENCES restaurant(id)
                         ON DELETE CASCADE, --Se o restaurante for apagado, o menu também é
-    CONSTRAINT chk_price_positive CHECK (price >= 0)
 );
+
