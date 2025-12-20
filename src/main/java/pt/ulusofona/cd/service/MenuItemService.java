@@ -20,11 +20,11 @@ public class MenuItemService {
     @Transactional
     public MenuItem createMenuItem(MenuItemRequest request) {
         MenuItem menuItem = MenuItemMapper.toEntity(request);
-        return MenuItemRepository.save(menuItem);
+        return menuItemRepository.save(menuItem);
     }
 
     public MenuItem getMenuItemById(UUID id) {
-        return MenuItemRepository.findById(id)
+        return menuItemRepository.findById(id)
                 .orElseThrow(() -> new MenuItemNotFoundException("MenuItem not found with id: " + id));
     }
 
