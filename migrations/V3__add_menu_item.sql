@@ -10,6 +10,6 @@ CREATE TABLE IF NOT EXISTS menu_item (
     CONSTRAINT fk_menu_restaurant
                         FOREIGN KEY (restaurant_id)
                         REFERENCES restaurant(id)
-                        ON DELETE CASCADE, --Se o restaurante for apagado, o menu também é
+                        ON DELETE CASCADE --Se o restaurante for apagado, o menu também é
 );
 

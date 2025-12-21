@@ -75,7 +75,7 @@ public class AvailabilitySlotService {
         if (!start.isBefore(end)) {
             throw new IllegalArgumentException("Start time must be before end time");
         }
-        List<AvailabilitySlot> existingSlots = availabilitySlotRepository.findByRestaurantIdAndDate(restaurantId, date);
+        List<AvailabilitySlot> existingSlots = availabilitySlotRepository.findByRestaurantIdAndAvailableDate(restaurantId, date);
 
         for (AvailabilitySlot slot : existingSlots) {
             if (slot.getId().equals(excludeSlotId)) {

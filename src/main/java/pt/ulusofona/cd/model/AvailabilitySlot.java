@@ -26,7 +26,7 @@ public class AvailabilitySlot {
     private UUID restaurantId;
 
     @NotNull(message = "Available date required")
-    @Column(name = "dateAbl", nullable = false)
+    @Column(name = "date_abl", nullable = false)
     private LocalDate availableDate;
 
     @NotNull(message = "Start date required")
