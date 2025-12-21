@@ -7,7 +7,9 @@ import pt.ulusofona.cd.dto.menuItem.MenuItemRequest;
 import pt.ulusofona.cd.exception.MenuItemNotFoundException;
 import pt.ulusofona.cd.mapper.MenuItemMapper;
 import pt.ulusofona.cd.model.MenuItem;
+import pt.ulusofona.cd.model.Restaurant;
 import pt.ulusofona.cd.repository.MenuItemRepository;
+import pt.ulusofona.cd.repository.RestaurantRepository;
 
 import java.util.List;
 import java.util.UUID;
@@ -16,9 +18,22 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MenuItemService {
     private final MenuItemRepository menuItemRepository;
+    private final RestaurantRepository restaurantRepository;
+    private final RestaurantService restaurantService;
 
     @Transactional
     public MenuItem createMenuItem(MenuItemRequest request) {
+        if (request.getRestaurantId() != null) {
+            try {
+                Restaurant restaurant = restaurantService.getRestaurantById(request.getRestaurantId());
+                if (restaurantRepository.findByEmail(restaurant.getEmail()).isPresent()){
+                    throw new IllegalArgumentException("Email already exists: " + restaurant.getEmail());
+                }
+            } catch (Exception e) {
+                System.out.println(e);
+                throw new IllegalArgumentException("Invalid restaurant ID: " + request.getRestaurantId());
+            }
+        }
         MenuItem menuItem = MenuItemMapper.toEntity(request);
         return menuItemRepository.save(menuItem);
     }

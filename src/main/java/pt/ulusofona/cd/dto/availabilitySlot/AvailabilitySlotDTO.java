@@ -1,6 +1,5 @@
 package pt.ulusofona.cd.dto.availabilitySlot;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
