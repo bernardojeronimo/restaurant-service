@@ -56,11 +56,6 @@ public class AvailabilitySlotController {
         return ResponseEntity.ok(AvailabilitySlotMapper.toResponse(updated));
     }
 
-    @PostMapping("{id}/release")
-    public ResponseEntity<AvailabilitySlotResponse> releaseSeats(@PathVariable UUID id) {
-        return ResponseEntity.noContent().build();
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.deleteAvailabilitySlot(id);

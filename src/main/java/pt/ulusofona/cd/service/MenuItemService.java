@@ -36,6 +36,11 @@ public class MenuItemService {
     public MenuItem updateMenuItem(UUID id, MenuItemRequest menuItemDetails) {
         MenuItem menuItem = getMenuItemById(id);
 
+        menuItem.setMenuName(menuItemDetails.getMenuName());
+        menuItem.setPrice(menuItemDetails.getPrice());
+        menuItem.setCurrency(menuItemDetails.getCurrency());
+        menuItem.setDescription(menuItemDetails.getDescription());
+
         return menuItemRepository.save(menuItem);
     }
 

@@ -15,20 +15,7 @@ import java.util.UUID;
 
 @Repository
 public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySlot, UUID> {
-    @Query("""
-        SELECT new pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO(
-            s.id,
-            s.availableDate,
-            s.seatsAvailable,
-            s.startTime,
-            s.endTime
-        )
-        FROM AvailabilitySlotDTO s
-        WHERE s.restaurantId = :restaurantId
-        AND s.availableDate = :availableDate
-        AND s.seatsAvailable >= :partySize
-    """)
-    List<AvailabilitySlotDTO> findByRestaurantIdAndAvailableDateAndPartySize(UUID restaurantId, LocalDate availableDate, @Min(0) int partySize);
+    List<AvailabilitySlotDTO> findByRestaurantIdAndAvailableDateAndSeatsAvailable(UUID restaurantId, LocalDate availableDate, int partySize);
     List<AvailabilitySlot> findByRestaurantIdAndAvailableDate(UUID restaurantId, LocalDate availableDate);
     Optional<AvailabilitySlot> findByRestaurantIdAndAvailableDateAndStartTime(UUID restaurantId, LocalDate availableDate, LocalTime startTime);
 }

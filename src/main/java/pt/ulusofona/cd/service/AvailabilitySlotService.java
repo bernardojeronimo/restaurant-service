@@ -8,9 +8,11 @@ import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.exception.AvailabilitySlotNotFoundException;
+import pt.ulusofona.cd.exception.RestaurantNotFoundException;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.model.AvailabilitySlot;
 import pt.ulusofona.cd.repository.AvailabilitySlotRepository;
+import pt.ulusofona.cd.repository.RestaurantRepository;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -21,20 +23,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AvailabilitySlotService {
     private final AvailabilitySlotRepository availabilitySlotRepository;
-    private final RestaurantService restaurantService;
+    private final RestaurantRepository restaurantRepository;
 
     @Transactional
     public AvailabilitySlot createAvailabilitySlot(AvailabilitySlotRequest request) {
-        if (request.getRestaurantId() != null) {
-            try {
-                /*RestaurantDTO supplier = restaurantService.getRestaurantById(request.getRestaurantId());
-                if (!supplier.isActive()) {
-                    throw new IllegalArgumentException("Supplier is not active");
-                }*/
-            } catch (Exception e) {
-                System.out.println(e);
-                throw new IllegalArgumentException("Invalid restaurant ID: " + request.getRestaurantId());
-            }
+        if (!restaurantRepository.existsById(request.getRestaurantId())) {
+            throw new RestaurantNotFoundException("Restaurant not found");
         }
         validateSlotAvailability(
                 request.getRestaurantId(),
@@ -86,7 +80,7 @@ public class AvailabilitySlotService {
     }
 
     public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
-        return availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndPartySize(restaurantId, date, partySize);
+        return availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailable(restaurantId, date, partySize);
     }
 
     @Transactional

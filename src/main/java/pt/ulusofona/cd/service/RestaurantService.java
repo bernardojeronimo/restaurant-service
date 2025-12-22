@@ -3,6 +3,7 @@ package pt.ulusofona.cd.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.exception.RestaurantNotFoundException;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
@@ -16,24 +17,25 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RestaurantService {
 
-    private final RestaurantRepository RestaurantRepository;
+    private final RestaurantRepository restaurantRepository;
+    private final AvailabilitySlotService availabilitySlotService;
 
     @Transactional
     public Restaurant createRestaurant(RestaurantRequest request) {
-        if (RestaurantRepository.findByEmail(request.getEmail()).isPresent()){
+        if (restaurantRepository.findByEmail(request.getEmail()).isPresent()){
             throw new IllegalArgumentException("Email already exists" + request.getEmail());
         }
-        Restaurant Restaurant = RestaurantMapper.toEntity(request);
-        return RestaurantRepository.save(Restaurant);
+        Restaurant restaurant = RestaurantMapper.toEntity(request);
+        return restaurantRepository.save(restaurant);
     }
 
     public Restaurant getRestaurantById(UUID id) {
-        return RestaurantRepository.findById(id)
+        return restaurantRepository.findById(id)
                 .orElseThrow(() -> new RestaurantNotFoundException("Restaurant not found with id: " + id));
     }
 
     public List<Restaurant> getAllRestaurants() {
-        return RestaurantRepository.findAll();
+        return restaurantRepository.findAll();
     }
 
     @Transactional
@@ -48,13 +50,22 @@ public class RestaurantService {
         restaurant.setCountry(RestaurantDetails.getCountry());
         restaurant.setCity(RestaurantDetails.getCity());
 
-        return RestaurantRepository.save(restaurant);
+        return restaurantRepository.save(restaurant);
+    }
+
+    public void releaseSeats(UUID id, ReleaseSeatsRequest req) {
+        Restaurant restaurant = getRestaurantById(id);
+        if (!restaurant.isActive()) {
+            throw new RestaurantNotFoundException("Restaurant must be active");
+        }
+
+        availabilitySlotService.realiseSeats(id,req);
     }
 
 
     @Transactional
     public void deleteRestaurant(UUID id) {
         Restaurant Restaurant = getRestaurantById(id);
-        RestaurantRepository.delete(Restaurant);
+        restaurantRepository.delete(Restaurant);
     }
 }

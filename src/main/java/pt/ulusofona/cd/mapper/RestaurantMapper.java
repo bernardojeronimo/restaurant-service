@@ -15,6 +15,7 @@ public class RestaurantMapper {
         s.setTaxNumber(dto.getTaxNumber());
         s.setCountry(dto.getCountry());
         s.setCity(dto.getCity());
+        s.setActive(true);
         return s;
     }
 
@@ -28,6 +29,7 @@ public class RestaurantMapper {
         r.setTaxNumber(entity.getTaxNumber());
         r.setCountry(entity.getCountry());
         r.setCity(entity.getCity());
+        r.setActive(entity.isActive());
         return r;
     }
 }
