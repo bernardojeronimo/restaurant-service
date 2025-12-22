@@ -6,12 +6,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
+import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
+import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantResponse;
+import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
 import pt.ulusofona.cd.model.Restaurant;
+import pt.ulusofona.cd.service.AvailabilitySlotService;
 import pt.ulusofona.cd.service.RestaurantService;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,6 +27,7 @@ import java.util.UUID;
 public class RestaurantController {
 
     private final RestaurantService service;
+    private final AvailabilitySlotService availabilitySlotService;
 
     @PostMapping
     public ResponseEntity<RestaurantResponse> create(
@@ -55,6 +62,18 @@ public class RestaurantController {
     ) {
         Restaurant updated = service.updateRestaurant(id, request);
         return ResponseEntity.ok(RestaurantMapper.toResponse(updated));
+    }
+
+    @GetMapping("/{id}/availability")
+    public ResponseEntity<List<AvailabilitySlotDTO>> getAvailability(@PathVariable UUID id, @RequestParam LocalDate date, @RequestParam int partySize){
+        List<AvailabilitySlotDTO> availability = availabilitySlotService.getAvailabilitySlotsByDateAndPartySize(id, date, partySize);
+        return ResponseEntity.ok(availability);
+    }
+
+    @PostMapping("/{id}/availability/release")
+    public ResponseEntity<AvailabilitySlotResponse> releaseSeats(@PathVariable UUID id, @RequestBody ReleaseSeatsRequest req) {
+        availabilitySlotService.realiseSeats(id, req);
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")

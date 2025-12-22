@@ -16,4 +16,5 @@ public class RestaurantResponse {
     private String taxNumber;
     private String country;
     private String city;
+    private boolean isActive;
 }

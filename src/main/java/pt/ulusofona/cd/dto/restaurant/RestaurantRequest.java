@@ -32,4 +32,7 @@ public class RestaurantRequest {
     @Size(max = 50)
     private String city;
 
+    @NotNull
+    private boolean isActive = true;
+
 }

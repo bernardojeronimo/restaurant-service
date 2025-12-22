@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS restaurant (
     tax_number VARCHAR(20) UNIQUE,
     country VARCHAR(50),
     city VARCHAR(50),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );

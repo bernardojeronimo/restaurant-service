@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
@@ -55,7 +56,7 @@ public class AvailabilitySlotController {
         return ResponseEntity.ok(AvailabilitySlotMapper.toResponse(updated));
     }
 
-    @PostMapping("{id}/availability/release")
+    @PostMapping("{id}/release")
     public ResponseEntity<AvailabilitySlotResponse> releaseSeats(@PathVariable UUID id) {
         return ResponseEntity.noContent().build();
     }

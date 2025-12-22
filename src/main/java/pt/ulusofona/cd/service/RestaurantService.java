@@ -51,6 +51,7 @@ public class RestaurantService {
         return RestaurantRepository.save(restaurant);
     }
 
+
     @Transactional
     public void deleteRestaurant(UUID id) {
         Restaurant Restaurant = getRestaurantById(id);

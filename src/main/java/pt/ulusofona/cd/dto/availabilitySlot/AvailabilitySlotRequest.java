@@ -25,6 +25,10 @@ public class AvailabilitySlotRequest {
     @NotNull(message = "Capacity required")
     private int capacity;
 
+    @Min(0)
+    @NotNull(message = "Seats available required")
+    private int seatsAvailable = capacity;
+
     @NotNull(message = "Associated restaurant ID required")
     private UUID restaurantId;
 }

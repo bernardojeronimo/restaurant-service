@@ -3,7 +3,10 @@ package pt.ulusofona.cd.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
+import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
+import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.exception.AvailabilitySlotNotFoundException;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.model.AvailabilitySlot;
@@ -18,9 +21,21 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AvailabilitySlotService {
     private final AvailabilitySlotRepository availabilitySlotRepository;
+    private final RestaurantService restaurantService;
 
     @Transactional
     public AvailabilitySlot createAvailabilitySlot(AvailabilitySlotRequest request) {
+        if (request.getRestaurantId() != null) {
+            try {
+                /*RestaurantDTO supplier = restaurantService.getRestaurantById(request.getRestaurantId());
+                if (!supplier.isActive()) {
+                    throw new IllegalArgumentException("Supplier is not active");
+                }*/
+            } catch (Exception e) {
+                System.out.println(e);
+                throw new IllegalArgumentException("Invalid restaurant ID: " + request.getRestaurantId());
+            }
+        }
         validateSlotAvailability(
                 request.getRestaurantId(),
                 request.getAvailableDate(),
@@ -56,7 +71,7 @@ public class AvailabilitySlotService {
 
         AvailabilitySlot.setAvailableDate(AvailabilitySlotDetails.getAvailableDate());
         AvailabilitySlot.setCapacity(AvailabilitySlotDetails.getCapacity());
-        AvailabilitySlot.setSeatsAvailable(AvailabilitySlotDetails.getCapacity()); //verificar valor da variavel
+        AvailabilitySlot.setSeatsAvailable(AvailabilitySlotDetails.getSeatsAvailable());
         AvailabilitySlot.setStartTime(AvailabilitySlotDetails.getStartTime());
         AvailabilitySlot.setEndTime(AvailabilitySlotDetails.getEndTime());
         AvailabilitySlot.setRestaurantId(AvailabilitySlotDetails.getRestaurantId());
@@ -68,6 +83,32 @@ public class AvailabilitySlotService {
     public void deleteAvailabilitySlot(UUID id) {
         AvailabilitySlot AvailabilitySlot = getAvailabilitySlotById(id);
         availabilitySlotRepository.delete(AvailabilitySlot);
+    }
+
+    public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
+        return availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndPartySize(restaurantId, date, partySize);
+    }
+
+    @Transactional
+    public void realiseSeats(UUID restaurantId, ReleaseSeatsRequest req) {
+        AvailabilitySlot slot;
+
+        if (req.getSlotId() != null) {
+            slot = availabilitySlotRepository.findById(req.getSlotId())
+                    .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found"));
+        }
+        else {
+            slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(restaurantId, req.getDate(),req.getStartTime())
+                    .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found for the given date and time"));
+        }
+
+        int newSeats = slot.getSeatsAvailable() + req.getSeatsToRelease();
+
+        if (newSeats > slot.getCapacity()) {
+            newSeats = slot.getCapacity();
+        }
+
+        slot.setSeatsAvailable(newSeats);
     }
 
     private void validateSlotAvailability(UUID restaurantId, LocalDate date, LocalTime start, LocalTime end, UUID excludeSlotId) {
