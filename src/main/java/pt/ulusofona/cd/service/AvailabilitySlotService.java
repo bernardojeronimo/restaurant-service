@@ -73,7 +73,7 @@ public class AvailabilitySlotService {
 
         availabilitySlot.setAvailableDate(availabilitySlotDetails.getAvailableDate());
         availabilitySlot.setCapacity(availabilitySlotDetails.getCapacity());
-        availabilitySlot.setSeatsAvailable(availabilitySlot.getSeatsAvailable());
+        availabilitySlot.setSeatsAvailable(availabilitySlotDetails.getSeatsAvailable());
         availabilitySlot.setStartTime(availabilitySlotDetails.getStartTime());
         availabilitySlot.setEndTime(availabilitySlotDetails.getEndTime());
 
@@ -87,23 +87,30 @@ public class AvailabilitySlotService {
     }
 
     public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
-        List<AvailabilitySlot> slots = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(restaurantId, date, partySize);
+        List<AvailabilitySlot> slots = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(
+                restaurantId,
+                date,
+                partySize
+        );
 
         return slots.stream().map(AvailabilitySlotMapper::toDTO).toList();
     }
 
     @Transactional
     public void realiseSeats(UUID restaurantId, ReleaseSeatsRequest req) {
-        AvailabilitySlot slot;
+        AvailabilitySlot slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(
+                        restaurantId,
+                        req.getDate(),
+                        req.getStartTime())
+                .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found for the given date and time"));
 
-        if (req.getSlotId() != null) {
-            slot = availabilitySlotRepository.findById(req.getSlotId())
-                    .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found"));
-        }
-        else {
-            slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(restaurantId, req.getDate(),req.getStartTime())
-                    .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found for the given date and time"));
-        }
+        validateSlotAvailability(
+                slot.getRestaurantId(),
+                slot.getAvailableDate(),
+                slot.getStartTime(),
+                slot.getEndTime(),
+                slot.getId()
+        );
 
         int newSeats = slot.getSeatsAvailable() + req.getSeatsToRelease();
 
@@ -120,7 +127,10 @@ public class AvailabilitySlotService {
         if (!start.isBefore(end)) {
             throw new InvalidSlotDataException("Start time must be before end time");
         }
-        List<AvailabilitySlot> existingSlots = availabilitySlotRepository.findByRestaurantIdAndAvailableDate(restaurantId, date);
+        List<AvailabilitySlot> existingSlots = availabilitySlotRepository.findByRestaurantIdAndAvailableDate(
+                restaurantId,
+                date
+        );
 
         for (AvailabilitySlot slot : existingSlots) {
             if (slot.getId().equals(excludeSlotId)) {

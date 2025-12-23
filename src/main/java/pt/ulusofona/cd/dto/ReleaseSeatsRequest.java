@@ -12,8 +12,6 @@ import java.util.UUID;
 @Getter
 @Setter
 public class ReleaseSeatsRequest {
-    @NotNull
-    private UUID slotId;
 
     @NotNull(message = "Date required")
     private LocalDate date;

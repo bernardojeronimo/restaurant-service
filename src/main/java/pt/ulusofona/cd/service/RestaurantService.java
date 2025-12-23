@@ -58,7 +58,6 @@ public class RestaurantService {
         if (!restaurant.isActive()) {
             throw new RestaurantNotFoundException("Restaurant must be active");
         }
-
         availabilitySlotService.realiseSeats(id,req);
     }
 

@@ -71,9 +71,8 @@ public class RestaurantController {
     }
 
     @PostMapping("/{id}/availability/release")
-    public ResponseEntity<AvailabilitySlotResponse> releaseSeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
+    public void releaseSeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
         service.releaseSeats(id, req);
-        return ResponseEntity.ok().build();
     }
 
     @PatchMapping("/{id}/activate")
