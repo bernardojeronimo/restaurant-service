@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
+import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.exception.AvailabilitySlotNotFoundException;
 import pt.ulusofona.cd.exception.InvalidSlotDataException;
 import pt.ulusofona.cd.exception.RestaurantNotFoundException;
@@ -29,13 +30,8 @@ public class AvailabilitySlotService {
     @Transactional
     public AvailabilitySlot createAvailabilitySlot(AvailabilitySlotRequest request) {
         if (!restaurantRepository.existsById(request.getRestaurantId())) {
-            throw new RestaurantNotFoundException("Restaurant not found: " + request.getRestaurantId());
+            throw new RestaurantNotFoundException("Restaurant not found");
         }
-        if (request.getCapacity() <= 0) {
-            throw new InvalidSlotDataException("Capacity must be positive.");
-        }
-
-
         validateSlotAvailability(
                 request.getRestaurantId(),
                 request.getAvailableDate(),

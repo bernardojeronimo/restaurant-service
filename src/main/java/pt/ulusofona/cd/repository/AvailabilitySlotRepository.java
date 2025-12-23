@@ -14,7 +14,11 @@ import java.util.UUID;
 
 @Repository
 public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySlot, UUID> {
+<<<<<<< HEAD
     List<AvailabilitySlot> findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(UUID restaurantId, LocalDate availableDate, @Min(0) int availableSeats);
+=======
+    List<AvailabilitySlotDTO> findByRestaurantIdAndAvailableDateAndSeatsAvailable(UUID restaurantId, LocalDate availableDate, int partySize);
+>>>>>>> afd03a09bb452e251f8398d35888a9c4a1cfb5bd
     List<AvailabilitySlot> findByRestaurantIdAndAvailableDate(UUID restaurantId, LocalDate availableDate);
     Optional<AvailabilitySlot> findByRestaurantIdAndAvailableDateAndStartTime(UUID restaurantId, LocalDate availableDate, LocalTime startTime);
 }

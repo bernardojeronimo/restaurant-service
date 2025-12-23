@@ -33,6 +33,6 @@ public class RestaurantRequest {
     private String city;
 
     @NotNull
-    private boolean isActive = true;
+    private boolean isActive;
 
 }

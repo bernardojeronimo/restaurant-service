@@ -53,6 +53,10 @@ public class Restaurant {
     @Column(name = "city", length = 50)
     private String city;
 
+    @NotNull
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
