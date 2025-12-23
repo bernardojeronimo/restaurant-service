@@ -1,5 +1,6 @@
 package pt.ulusofona.cd.mapper;
 
+import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
 import pt.ulusofona.cd.model.AvailabilitySlot;
@@ -27,5 +28,17 @@ public class AvailabilitySlotMapper {
         r.setEndTime(entity.getEndTime());
         r.setRestaurantId(entity.getRestaurantId());
         return r;
+    }
+
+    public static AvailabilitySlotDTO toDTO(AvailabilitySlot entity) {
+        AvailabilitySlotDTO dto = new AvailabilitySlotDTO();
+        dto.setId(entity.getId());
+        dto.setAvailableDate(entity.getAvailableDate());
+        dto.setCapacity(entity.getCapacity());
+        dto.setSeatsAvailable(entity.getSeatsAvailable());
+        dto.setStartTime(entity.getStartTime());
+        dto.setEndTime(entity.getEndTime());
+        dto.setRestaurantId(entity.getRestaurantId());
+        return dto;
     }
 }

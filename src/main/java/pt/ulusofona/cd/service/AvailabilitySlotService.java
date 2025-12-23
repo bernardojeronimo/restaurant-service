@@ -6,11 +6,14 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
-import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.exception.AvailabilitySlotNotFoundException;
+import pt.ulusofona.cd.exception.InvalidSlotDataException;
+import pt.ulusofona.cd.exception.RestaurantNotFoundException;
+import pt.ulusofona.cd.exception.SlotOverlapException;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.model.AvailabilitySlot;
 import pt.ulusofona.cd.repository.AvailabilitySlotRepository;
+import pt.ulusofona.cd.repository.RestaurantRepository;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -21,21 +24,18 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AvailabilitySlotService {
     private final AvailabilitySlotRepository availabilitySlotRepository;
-    private final RestaurantService restaurantService;
+    private final RestaurantRepository restaurantRepository;
 
     @Transactional
     public AvailabilitySlot createAvailabilitySlot(AvailabilitySlotRequest request) {
-        if (request.getRestaurantId() != null) {
-            try {
-                /*RestaurantDTO supplier = restaurantService.getRestaurantById(request.getRestaurantId());
-                if (!supplier.isActive()) {
-                    throw new IllegalArgumentException("Supplier is not active");
-                }*/
-            } catch (Exception e) {
-                System.out.println(e);
-                throw new IllegalArgumentException("Invalid restaurant ID: " + request.getRestaurantId());
-            }
+        if (!restaurantRepository.existsById(request.getRestaurantId())) {
+            throw new RestaurantNotFoundException("Restaurant not found: " + request.getRestaurantId());
         }
+        if (request.getCapacity() <= 0) {
+            throw new InvalidSlotDataException("Capacity must be positive.");
+        }
+
+
         validateSlotAvailability(
                 request.getRestaurantId(),
                 request.getAvailableDate(),
@@ -58,25 +58,30 @@ public class AvailabilitySlotService {
     }
 
     @Transactional
-    public AvailabilitySlot updateAvailabilitySlot(UUID id, AvailabilitySlotRequest AvailabilitySlotDetails) {
-        AvailabilitySlot AvailabilitySlot = getAvailabilitySlotById(id);
+    public AvailabilitySlot updateAvailabilitySlot(UUID id, AvailabilitySlotRequest availabilitySlotDetails) {
+        AvailabilitySlot availabilitySlot = getAvailabilitySlotById(id);
 
         validateSlotAvailability(
-                AvailabilitySlotDetails.getRestaurantId(),
-                AvailabilitySlotDetails.getAvailableDate(),
-                AvailabilitySlotDetails.getStartTime(),
-                AvailabilitySlotDetails.getEndTime(),
+                availabilitySlotDetails.getRestaurantId(),
+                availabilitySlotDetails.getAvailableDate(),
+                availabilitySlotDetails.getStartTime(),
+                availabilitySlotDetails.getEndTime(),
                 id
         );
 
-        AvailabilitySlot.setAvailableDate(AvailabilitySlotDetails.getAvailableDate());
-        AvailabilitySlot.setCapacity(AvailabilitySlotDetails.getCapacity());
-        AvailabilitySlot.setSeatsAvailable(AvailabilitySlotDetails.getSeatsAvailable());
-        AvailabilitySlot.setStartTime(AvailabilitySlotDetails.getStartTime());
-        AvailabilitySlot.setEndTime(AvailabilitySlotDetails.getEndTime());
-        AvailabilitySlot.setRestaurantId(AvailabilitySlotDetails.getRestaurantId());
+        int currentlyOccupied = availabilitySlot.getCapacity() - availabilitySlot.getSeatsAvailable();
 
-        return availabilitySlotRepository.save(AvailabilitySlot);
+        if (availabilitySlotDetails.getCapacity() < currentlyOccupied) {
+            throw new InvalidSlotDataException("Cannot reduce capacity. " + currentlyOccupied + " seats are currently occupied.");
+        }
+
+        availabilitySlot.setAvailableDate(availabilitySlotDetails.getAvailableDate());
+        availabilitySlot.setCapacity(availabilitySlotDetails.getCapacity());
+        availabilitySlot.setSeatsAvailable(availabilitySlot.getSeatsAvailable());
+        availabilitySlot.setStartTime(availabilitySlotDetails.getStartTime());
+        availabilitySlot.setEndTime(availabilitySlotDetails.getEndTime());
+
+        return availabilitySlotRepository.save(availabilitySlot);
     }
 
     @Transactional
@@ -86,7 +91,9 @@ public class AvailabilitySlotService {
     }
 
     public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
-        return availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndPartySize(restaurantId, date, partySize);
+        List<AvailabilitySlot> slots = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(restaurantId, date, partySize);
+
+        return slots.stream().map(AvailabilitySlotMapper::toDTO).toList();
     }
 
     @Transactional
@@ -105,16 +112,17 @@ public class AvailabilitySlotService {
         int newSeats = slot.getSeatsAvailable() + req.getSeatsToRelease();
 
         if (newSeats > slot.getCapacity()) {
-            newSeats = slot.getCapacity();
+            throw new InvalidSlotDataException("Releasing more seats than capacity");
         }
 
         slot.setSeatsAvailable(newSeats);
+        availabilitySlotRepository.save(slot);
     }
 
     private void validateSlotAvailability(UUID restaurantId, LocalDate date, LocalTime start, LocalTime end, UUID excludeSlotId) {
 
         if (!start.isBefore(end)) {
-            throw new IllegalArgumentException("Start time must be before end time");
+            throw new InvalidSlotDataException("Start time must be before end time");
         }
         List<AvailabilitySlot> existingSlots = availabilitySlotRepository.findByRestaurantIdAndAvailableDate(restaurantId, date);
 
@@ -123,7 +131,7 @@ public class AvailabilitySlotService {
                 continue;
             }
             if (isOverlapping(slot, start, end)) {
-                throw new IllegalArgumentException("Time overlap with existing slot: "
+                throw new SlotOverlapException("Time overlap with existing slot: "
                         + slot.getStartTime() + " - " + slot.getEndTime());
             }
         }

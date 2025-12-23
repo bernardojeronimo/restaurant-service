@@ -23,6 +23,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
+    @ExceptionHandler(MenuItemNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleMenuItemNotFoundException(MenuItemNotFoundException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Menu Item Not Found");
+        error.put("message", ex.getMessage());
+        error.put("timestamp", Instant.now());
+        error.put("status", HttpStatus.NOT_FOUND.value());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(AvailabilitySlotNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleAvailabilitySlotNotFoundException(AvailabilitySlotNotFoundException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Availability Slot Not Found");
+        error.put("message", ex.getMessage());
+        error.put("timestamp", Instant.now());
+        error.put("status", HttpStatus.NOT_FOUND.value());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException ex) {
         Map<String, Object> error = new HashMap<>();
@@ -43,5 +63,27 @@ public class GlobalExceptionHandler {
         error.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
+    @ExceptionHandler(InvalidSlotDataException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidSlotDataException(InvalidSlotDataException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Invalid Slot Data");
+        error.put("message", ex.getMessage());
+        error.put("timestamp", Instant.now());
+        error.put("status", HttpStatus.UNPROCESSABLE_ENTITY.value());
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(SlotOverlapException.class)
+    public ResponseEntity<Map<String, Object>> handleSlotOverlapException(SlotOverlapException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Slot Overlap");
+        error.put("message", ex.getMessage());
+        error.put("timestamp", Instant.now());
+        error.put("status", HttpStatus.CONFLICT.value());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 }
