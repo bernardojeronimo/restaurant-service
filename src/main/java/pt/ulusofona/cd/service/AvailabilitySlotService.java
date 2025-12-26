@@ -86,12 +86,27 @@ public class AvailabilitySlotService {
         availabilitySlotRepository.delete(AvailabilitySlot);
     }
 
-    public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
+    public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(String restaurantId, String date, int partySize) {
+        UUID id = UUID.fromString(restaurantId);
+        LocalDate localDate = LocalDate.parse(date);
         List<AvailabilitySlot> slots = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(
-                restaurantId,
-                date,
+                id,
+                localDate,
                 partySize
         );
+
+        for (AvailabilitySlot slot : slots) {
+
+            if (slot.getId() == null) {
+                throw new AvailabilitySlotNotFoundException("AvailabilitySlot not found with id: " + slot.getId());
+            }
+            if (partySize <= 0) {
+                throw new InvalidSlotDataException("Party size must be greater than zero");
+            }
+            if (slot.getCapacity() < partySize) {
+                throw new InvalidSlotDataException("Party size exceeds slot capacity");
+            }
+        }
 
         return slots.stream().map(AvailabilitySlotMapper::toDTO).toList();
     }

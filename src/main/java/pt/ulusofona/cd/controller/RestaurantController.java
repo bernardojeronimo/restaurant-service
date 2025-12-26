@@ -41,14 +41,14 @@ public class RestaurantController {
 
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantResponse> getById(@PathVariable UUID id) {
-        Restaurant Restaurant = service.getRestaurantById(id);
-        return ResponseEntity.ok(RestaurantMapper.toResponse(Restaurant));
+        Restaurant restaurant = service.getRestaurantById(id);
+        return ResponseEntity.ok(RestaurantMapper.toResponse(restaurant));
     }
 
     @GetMapping
     public ResponseEntity<List<RestaurantResponse>> getAll() {
-        List<Restaurant> Restaurants = service.getAllRestaurants();
-        List<RestaurantResponse> responseList = Restaurants.stream()
+        List<Restaurant> restaurants = service.getAllRestaurants();
+        List<RestaurantResponse> responseList = restaurants.stream()
                 .map(RestaurantMapper::toResponse)
                 .toList();
 
@@ -65,13 +65,13 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}/availability")
-    public ResponseEntity<List<AvailabilitySlotDTO>> getAvailability(@PathVariable UUID id, @RequestParam LocalDate date, @RequestParam int partySize){
+    public ResponseEntity<List<AvailabilitySlotDTO>> getAvailability(@PathVariable String id, @RequestParam String date, @RequestParam int partySize){
         List<AvailabilitySlotDTO> availability = availabilitySlotService.getAvailabilitySlotsByDateAndPartySize(id, date, partySize);
         return ResponseEntity.ok(availability);
     }
 
     @PostMapping("/{id}/availability/release")
-    public void releaseSeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
+    public void releaseSeats(@PathVariable String id, @Valid @RequestBody ReleaseSeatsRequest req) {
         service.releaseSeats(id, req);
     }
 

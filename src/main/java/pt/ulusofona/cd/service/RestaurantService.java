@@ -53,12 +53,13 @@ public class RestaurantService {
         return restaurantRepository.save(restaurant);
     }
 
-    public void releaseSeats(UUID id, ReleaseSeatsRequest req) {
-        Restaurant restaurant = getRestaurantById(id);
+    public void releaseSeats(String id, ReleaseSeatsRequest req) {
+        UUID restaurantId = UUID.fromString(id);
+        Restaurant restaurant = getRestaurantById(restaurantId);
         if (!restaurant.isActive()) {
             throw new RestaurantNotFoundException("Restaurant must be active");
         }
-        availabilitySlotService.realiseSeats(id,req);
+        availabilitySlotService.realiseSeats(restaurantId,req);
     }
 
 
