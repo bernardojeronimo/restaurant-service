@@ -10,7 +10,6 @@ import pt.ulusofona.cd.dto.menuItem.MenuItemResponse;
 import pt.ulusofona.cd.mapper.MenuItemMapper;
 import pt.ulusofona.cd.model.MenuItem;
 import pt.ulusofona.cd.service.MenuItemService;
-
 import java.util.List;
 import java.util.UUID;
 
