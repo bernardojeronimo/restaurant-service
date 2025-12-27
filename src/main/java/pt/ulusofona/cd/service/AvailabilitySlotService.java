@@ -6,9 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
-import pt.ulusofona.cd.exception.AvailabilitySlotNotFoundException;
 import pt.ulusofona.cd.exception.InvalidSlotDataException;
-import pt.ulusofona.cd.exception.RestaurantNotFoundException;
+import pt.ulusofona.cd.exception.NotFoundException;
 import pt.ulusofona.cd.exception.SlotOverlapException;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.model.AvailabilitySlot;
@@ -29,7 +28,7 @@ public class AvailabilitySlotService {
     @Transactional
     public AvailabilitySlot createAvailabilitySlot(AvailabilitySlotRequest request) {
         if (!restaurantRepository.existsById(request.getRestaurantId())) {
-            throw new RestaurantNotFoundException("Restaurant not found");
+            throw new NotFoundException("Restaurant not found");
         }
         validateSlotAvailability(
                 request.getRestaurantId(),
@@ -45,7 +44,7 @@ public class AvailabilitySlotService {
 
     public AvailabilitySlot getAvailabilitySlotById(UUID id) {
         return availabilitySlotRepository.findById(id)
-                .orElseThrow(() -> new AvailabilitySlotNotFoundException("AvailabilitySlot not found with id: " + id));
+                .orElseThrow(() -> new NotFoundException("AvailabilitySlot not found with id: " + id));
     }
 
     public List<AvailabilitySlot> getAllAvailabilitySlots() {
@@ -95,7 +94,7 @@ public class AvailabilitySlotService {
         for (AvailabilitySlot slot : slots) {
 
             if (slot.getId() == null) {
-                throw new AvailabilitySlotNotFoundException("AvailabilitySlot not found with id: " + slot.getId());
+                throw new NotFoundException("AvailabilitySlot not found with id: " + slot.getId());
             }
             if (partySize <= 0) {
                 throw new InvalidSlotDataException("Party size must be greater than zero");
@@ -114,7 +113,7 @@ public class AvailabilitySlotService {
                         restaurantId,
                         req.getDate(),
                         req.getStartTime())
-                .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found for the given date and time"));
+                .orElseThrow(() -> new NotFoundException("Slot not found for the given date and time"));
 
         validateSlotAvailability(
                 slot.getRestaurantId(),
@@ -140,7 +139,7 @@ public class AvailabilitySlotService {
                         restaurantId,
                         req.getDate(),
                         req.getStartTime())
-                .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found for the given date and time"));
+                .orElseThrow(() -> new NotFoundException("Slot not found for the given date and time"));
 
         validateSlotAvailability(
                 slot.getRestaurantId(),

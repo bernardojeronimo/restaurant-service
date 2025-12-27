@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.menuItem.MenuItemRequest;
-import pt.ulusofona.cd.exception.MenuItemNotFoundException;
+import pt.ulusofona.cd.exception.NotFoundException;
 import pt.ulusofona.cd.mapper.MenuItemMapper;
 import pt.ulusofona.cd.model.MenuItem;
 import pt.ulusofona.cd.repository.MenuItemRepository;
@@ -25,7 +25,7 @@ public class MenuItemService {
 
     public MenuItem getMenuItemById(UUID id) {
         return menuItemRepository.findById(id)
-                .orElseThrow(() -> new MenuItemNotFoundException("MenuItem not found with id: " + id));
+                .orElseThrow(() -> new NotFoundException("MenuItem not found with id: " + id));
     }
 
     public List<MenuItem> getAllMenuItems() {

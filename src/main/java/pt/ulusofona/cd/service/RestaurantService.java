@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
-import pt.ulusofona.cd.exception.RestaurantNotFoundException;
+import pt.ulusofona.cd.exception.NotFoundException;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
 import pt.ulusofona.cd.model.Restaurant;
 import pt.ulusofona.cd.repository.RestaurantRepository;
@@ -31,7 +31,7 @@ public class RestaurantService {
 
     public Restaurant getRestaurantById(UUID id) {
         return restaurantRepository.findById(id)
-                .orElseThrow(() -> new RestaurantNotFoundException("Restaurant not found with id: " + id));
+                .orElseThrow(() -> new NotFoundException("Restaurant not found with id: " + id));
     }
 
     public List<Restaurant> getAllRestaurants() {
@@ -56,7 +56,7 @@ public class RestaurantService {
     public void releaseSeats(UUID id, ReleaseSeatsRequest req) {
         Restaurant restaurant = getRestaurantById(id);
         if (!restaurant.isActive()) {
-            throw new RestaurantNotFoundException("Restaurant must be active");
+            throw new NotFoundException("Restaurant must be active");
         }
         availabilitySlotService.realiseSeats(id,req);
     }
@@ -64,7 +64,7 @@ public class RestaurantService {
     public void occupySeats(UUID id, ReleaseSeatsRequest req) {
         Restaurant restaurant = getRestaurantById(id);
         if (!restaurant.isActive()) {
-            throw new RestaurantNotFoundException("Restaurant must be active");
+            throw new NotFoundException("Restaurant must be active");
         }
         availabilitySlotService.occupySeats(id,req);
     }
