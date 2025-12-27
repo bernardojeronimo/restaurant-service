@@ -65,13 +65,13 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}/availability")
-    public ResponseEntity<List<AvailabilitySlotDTO>> getAvailability(@PathVariable String id, @RequestParam String date, @RequestParam int partySize){
+    public ResponseEntity<List<AvailabilitySlotDTO>> getAvailability(@PathVariable UUID id, @RequestParam LocalDate date, @RequestParam int partySize){
         List<AvailabilitySlotDTO> availability = availabilitySlotService.getAvailabilitySlotsByDateAndPartySize(id, date, partySize);
         return ResponseEntity.ok(availability);
     }
 
     @PostMapping("/{id}/availability/release")
-    public void releaseSeats(@PathVariable String id, @Valid @RequestBody ReleaseSeatsRequest req) {
+    public void releaseSeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
         service.releaseSeats(id, req);
     }
 

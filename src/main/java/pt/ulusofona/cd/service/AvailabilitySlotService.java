@@ -6,7 +6,6 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
-import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.exception.AvailabilitySlotNotFoundException;
 import pt.ulusofona.cd.exception.InvalidSlotDataException;
 import pt.ulusofona.cd.exception.RestaurantNotFoundException;
@@ -86,12 +85,10 @@ public class AvailabilitySlotService {
         availabilitySlotRepository.delete(AvailabilitySlot);
     }
 
-    public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(String restaurantId, String date, int partySize) {
-        UUID id = UUID.fromString(restaurantId);
-        LocalDate localDate = LocalDate.parse(date);
+    public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
         List<AvailabilitySlot> slots = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(
-                id,
-                localDate,
+                restaurantId,
+                date,
                 partySize
         );
 
