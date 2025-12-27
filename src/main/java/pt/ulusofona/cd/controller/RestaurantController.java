@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/restaurant")
+@RequestMapping("/api/v1/restaurants")
 @RequiredArgsConstructor
 public class RestaurantController {
 
@@ -73,6 +73,11 @@ public class RestaurantController {
     @PostMapping("/{id}/availability/release")
     public void releaseSeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
         service.releaseSeats(id, req);
+    }
+
+    @PostMapping("/{id}/availability/occupy")
+    public void occupySeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
+        service.occupySeats(id, req);
     }
 
     @PatchMapping("/{id}/activate")

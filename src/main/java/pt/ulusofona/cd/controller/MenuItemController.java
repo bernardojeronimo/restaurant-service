@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/menu")
+@RequestMapping("/api/v1/menuItems")
 @RequiredArgsConstructor
 public class MenuItemController {
     private final MenuItemService service;

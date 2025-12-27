@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/availability")
+@RequestMapping("/api/v1/availabilitySlots")
 @RequiredArgsConstructor
 public class AvailabilitySlotController {
     private final AvailabilitySlotService service;

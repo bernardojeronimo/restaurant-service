@@ -134,6 +134,32 @@ public class AvailabilitySlotService {
         availabilitySlotRepository.save(slot);
     }
 
+    @Transactional
+    public void occupySeats(UUID restaurantId, ReleaseSeatsRequest req) {
+        AvailabilitySlot slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(
+                        restaurantId,
+                        req.getDate(),
+                        req.getStartTime())
+                .orElseThrow(() -> new AvailabilitySlotNotFoundException("Slot not found for the given date and time"));
+
+        validateSlotAvailability(
+                slot.getRestaurantId(),
+                slot.getAvailableDate(),
+                slot.getStartTime(),
+                slot.getEndTime(),
+                slot.getId()
+        );
+
+        int newSeats = slot.getSeatsAvailable() - req.getSeatsToRelease();
+
+        if (newSeats < 0) {
+            throw new InvalidSlotDataException("Not enough available seats to occupy");
+        }
+
+        slot.setSeatsAvailable(newSeats);
+        availabilitySlotRepository.save(slot);
+    }
+
     private void validateSlotAvailability(UUID restaurantId, LocalDate date, LocalTime start, LocalTime end, UUID excludeSlotId) {
 
         if (!start.isBefore(end)) {

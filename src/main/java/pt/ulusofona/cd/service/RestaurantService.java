@@ -61,6 +61,14 @@ public class RestaurantService {
         availabilitySlotService.realiseSeats(id,req);
     }
 
+    public void occupySeats(UUID id, ReleaseSeatsRequest req) {
+        Restaurant restaurant = getRestaurantById(id);
+        if (!restaurant.isActive()) {
+            throw new RestaurantNotFoundException("Restaurant must be active");
+        }
+        availabilitySlotService.occupySeats(id,req);
+    }
+
 
     @Transactional
     public void deleteRestaurant(UUID id) {
