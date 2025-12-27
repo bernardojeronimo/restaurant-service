@@ -5,13 +5,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.model.AvailabilitySlot;
 import pt.ulusofona.cd.service.AvailabilitySlotService;
-
 import java.util.List;
 import java.util.UUID;
 

@@ -11,7 +11,6 @@ import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantResponse;
-import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
 import pt.ulusofona.cd.model.Restaurant;
 import pt.ulusofona.cd.service.AvailabilitySlotService;
