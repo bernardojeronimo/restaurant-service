@@ -18,10 +18,24 @@ spring:
         format_sql: true
 
   kafka:
+    bootstrap-servers: kafka:9092
+
+    consumer:
+      group-id: restaurant-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      missing-topics-fatal: false
+      ack-mode: RECORD
+
     producer:
-      bootstrap-servers: kafka:9092
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+notification:
+  events:
+    restaurant-notified-events: restaurant.notified
 
 feign:
   client:
