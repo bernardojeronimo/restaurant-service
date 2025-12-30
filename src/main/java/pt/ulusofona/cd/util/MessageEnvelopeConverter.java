@@ -32,15 +32,7 @@ public class MessageEnvelopeConverter {
 
             T typedPayload = convertRawPayload(rawEnvelope.getPayload(), payloadType);
 
-            return new MessageEnvelope<>(
-                    rawEnvelope.getMessageId(),
-                    rawEnvelope.getEventType(),
-                    rawEnvelope.getStatus(),
-                    rawEnvelope.getOccurredAt(),
-                    rawEnvelope.getCorrelationId(),
-                    rawEnvelope.getCausationId(),
-                    typedPayload
-            );
+            return convertPayload(rawEnvelope, payloadType);
 
         } catch (JsonProcessingException e) {
             log.error("Failed to parse JSON message: {}", json, e);
