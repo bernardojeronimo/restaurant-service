@@ -54,4 +54,16 @@ public class MenuItemController {
         service.deleteMenuItem(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<MenuItemResponse> activate(@PathVariable UUID id) {
+        MenuItem activated = service.activateMenuItem(id);
+        return ResponseEntity.ok(MenuItemMapper.toResponse(activated));
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<MenuItemResponse> deactivate(@PathVariable UUID id) {
+        MenuItem deactivated = service.deactivateMenuItem(id);
+        return ResponseEntity.ok(MenuItemMapper.toResponse(deactivated));
+    }
 }

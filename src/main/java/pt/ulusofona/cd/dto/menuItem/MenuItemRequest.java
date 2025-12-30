@@ -30,6 +30,4 @@ public class MenuItemRequest {
     @Size(min = 3, max = 3)
     private String currency = "EUR";
 
-    @NotNull(message = "Status required")
-    private boolean isActive = true;
 }

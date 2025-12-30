@@ -6,14 +6,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import pt.ulusofona.cd.dto.OccupySeatsRequest;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
+import pt.ulusofona.cd.dto.menuItem.reservationItem.ReserveMenuItemRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
-import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
+import pt.ulusofona.cd.dto.menuItem.reservationItem.ReservationItemDTO;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantResponse;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
 import pt.ulusofona.cd.model.Restaurant;
 import pt.ulusofona.cd.service.AvailabilitySlotService;
+import pt.ulusofona.cd.service.MenuItemService;
 import pt.ulusofona.cd.service.RestaurantService;
 
 import java.time.LocalDate;
@@ -27,6 +30,7 @@ public class RestaurantController {
 
     private final RestaurantService service;
     private final AvailabilitySlotService availabilitySlotService;
+    private final MenuItemService menuItemService;
 
     @PostMapping
     public ResponseEntity<RestaurantResponse> create(
@@ -75,13 +79,35 @@ public class RestaurantController {
     }
 
     @PostMapping("/{id}/availability/occupy")
-    public void occupySeats(@PathVariable UUID id, @Valid @RequestBody ReleaseSeatsRequest req) {
+    public void occupySeats(@PathVariable UUID id, @Valid @RequestBody OccupySeatsRequest req) {
         service.occupySeats(id, req);
     }
 
+    @PostMapping("/{id}/menu/reserve")
+    public ResponseEntity<ReservationItemDTO> reserveMenuItem(
+            @PathVariable UUID id,
+            @Valid @RequestBody ReserveMenuItemRequest request
+    ) {
+       ReservationItemDTO reservationItemDTO = service.reserveMenuItem(id, request);
+        return ResponseEntity.ok(reservationItemDTO);
+    }
+
+    @GetMapping("/{id}/menu/reserved")
+    public ResponseEntity<List<ReservationItemDTO>> getReservationItems(@PathVariable UUID id) {
+        List<ReservationItemDTO> items = menuItemService.getAllReservationItems(id);
+        return ResponseEntity.ok(items);
+    }
+
     @PatchMapping("/{id}/activate")
-    public ResponseEntity<AvailabilitySlotResponse> activate(@PathVariable UUID id) {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<RestaurantResponse> activate(@PathVariable UUID id) {
+        Restaurant activated = service.activateRestaurant(id);
+        return ResponseEntity.ok(RestaurantMapper.toResponse(activated));
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<RestaurantResponse> deactivate(@PathVariable UUID id) {
+        Restaurant deactivated = service.deactivateRestaurant(id);
+        return ResponseEntity.ok(RestaurantMapper.toResponse(deactivated));
     }
 
     @DeleteMapping("/{id}")

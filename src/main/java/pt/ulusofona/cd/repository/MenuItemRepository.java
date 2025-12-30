@@ -6,10 +6,11 @@ import pt.ulusofona.cd.model.MenuItem;
 import pt.ulusofona.cd.model.Restaurant;
 
 import java.awt.*;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface MenuItemRepository extends JpaRepository<MenuItem, UUID> {
-
-
+    List<MenuItem> findByIdAndRestaurantId(UUID id, UUID restaurantId);
 }

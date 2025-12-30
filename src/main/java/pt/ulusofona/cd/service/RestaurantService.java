@@ -3,7 +3,10 @@ package pt.ulusofona.cd.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.ulusofona.cd.dto.OccupySeatsRequest;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
+import pt.ulusofona.cd.dto.menuItem.reservationItem.ReservationItemDTO;
+import pt.ulusofona.cd.dto.menuItem.reservationItem.ReserveMenuItemRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.exception.NotFoundException;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
@@ -19,6 +22,7 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final AvailabilitySlotService availabilitySlotService;
+    private  final MenuItemService menuItemService;
 
     @Transactional
     public Restaurant createRestaurant(RestaurantRequest request) {
@@ -61,7 +65,7 @@ public class RestaurantService {
         availabilitySlotService.realiseSeats(id,req);
     }
 
-    public void occupySeats(UUID id, ReleaseSeatsRequest req) {
+    public void occupySeats(UUID id, OccupySeatsRequest req) {
         Restaurant restaurant = getRestaurantById(id);
         if (!restaurant.isActive()) {
             throw new NotFoundException("Restaurant must be active");
@@ -69,10 +73,35 @@ public class RestaurantService {
         availabilitySlotService.occupySeats(id,req);
     }
 
+    @Transactional
+    public ReservationItemDTO reserveMenuItem(UUID id, ReserveMenuItemRequest request) {
+        Restaurant restaurant = getRestaurantById(id);
+        if (!restaurant.isActive()) {
+            throw new NotFoundException("Restaurant must be active");
+        }
+       return menuItemService.reserveMenuItem(id, request);
+    }
+
+
+
 
     @Transactional
     public void deleteRestaurant(UUID id) {
         Restaurant Restaurant = getRestaurantById(id);
         restaurantRepository.delete(Restaurant);
+    }
+
+    @Transactional
+    public Restaurant activateRestaurant(UUID id) {
+        Restaurant restaurant = getRestaurantById(id);
+        restaurant.setActive(true);
+        return restaurantRepository.save(restaurant);
+    }
+
+    @Transactional
+    public Restaurant deactivateRestaurant(UUID id) {
+        Restaurant restaurant = getRestaurantById(id);
+        restaurant.setActive(false);
+        return restaurantRepository.save(restaurant);
     }
 }

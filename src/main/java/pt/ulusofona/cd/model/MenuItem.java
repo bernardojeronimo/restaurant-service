@@ -35,7 +35,7 @@ public class MenuItem {
     private String description;
 
     @NotNull(message = "Price required")
-    @DecimalMin(value = "0.0", inclusive = true, message = "Price must be a positive number")
+    @DecimalMin(value = "0.0", inclusive = false, message = "Price must be a positive number")
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 

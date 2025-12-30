@@ -30,8 +30,6 @@ public class MessageEnvelopeConverter {
             TypeReference<MessageEnvelope<Object>> typeRef = new TypeReference<>() {};
             MessageEnvelope<Object> rawEnvelope = objectMapper.readValue(json, typeRef);
 
-            T typedPayload = convertRawPayload(rawEnvelope.getPayload(), payloadType);
-
             return convertPayload(rawEnvelope, payloadType);
 
         } catch (JsonProcessingException e) {

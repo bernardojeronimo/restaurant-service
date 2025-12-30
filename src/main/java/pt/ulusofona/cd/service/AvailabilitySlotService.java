@@ -3,10 +3,11 @@ package pt.ulusofona.cd.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.ulusofona.cd.dto.OccupySeatsRequest;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
-import pt.ulusofona.cd.exception.InvalidSlotDataException;
+import pt.ulusofona.cd.exception.InvalidDataException;
 import pt.ulusofona.cd.exception.NotFoundException;
 import pt.ulusofona.cd.exception.SlotOverlapException;
 import pt.ulusofona.cd.mapper.AvailabilitySlotMapper;
@@ -66,7 +67,7 @@ public class AvailabilitySlotService {
         int currentlyOccupied = availabilitySlot.getCapacity() - availabilitySlot.getSeatsAvailable();
 
         if (availabilitySlotDetails.getCapacity() < currentlyOccupied) {
-            throw new InvalidSlotDataException("Cannot reduce capacity. " + currentlyOccupied + " seats are currently occupied.");
+            throw new InvalidDataException("Cannot reduce capacity. " + currentlyOccupied + " seats are currently occupied.");
         }
 
         availabilitySlot.setAvailableDate(availabilitySlotDetails.getAvailableDate());
@@ -97,10 +98,10 @@ public class AvailabilitySlotService {
                 throw new NotFoundException("AvailabilitySlot not found with id: " + slot.getId());
             }
             if (partySize <= 0) {
-                throw new InvalidSlotDataException("Party size must be greater than zero");
+                throw new InvalidDataException("Party size must be greater than zero");
             }
             if (slot.getCapacity() < partySize) {
-                throw new InvalidSlotDataException("Party size exceeds slot capacity");
+                throw new InvalidDataException("Party size exceeds slot capacity");
             }
         }
 
@@ -126,7 +127,7 @@ public class AvailabilitySlotService {
         int newSeats = slot.getSeatsAvailable() + req.getSeatsToRelease();
 
         if (newSeats > slot.getCapacity()) {
-            throw new InvalidSlotDataException("Releasing more seats than capacity");
+            throw new InvalidDataException("Releasing more seats than capacity");
         }
 
         slot.setSeatsAvailable(newSeats);
@@ -134,7 +135,7 @@ public class AvailabilitySlotService {
     }
 
     @Transactional
-    public void occupySeats(UUID restaurantId, ReleaseSeatsRequest req) {
+    public void occupySeats(UUID restaurantId, OccupySeatsRequest req) {
         AvailabilitySlot slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(
                         restaurantId,
                         req.getDate(),
@@ -152,7 +153,7 @@ public class AvailabilitySlotService {
         int newSeats = slot.getSeatsAvailable() - req.getSeatsToRelease();
 
         if (newSeats < 0) {
-            throw new InvalidSlotDataException("Not enough available seats to occupy");
+            throw new InvalidDataException("Not enough available seats to occupy");
         }
 
         slot.setSeatsAvailable(newSeats);
@@ -162,7 +163,7 @@ public class AvailabilitySlotService {
     private void validateSlotAvailability(UUID restaurantId, LocalDate date, LocalTime start, LocalTime end, UUID excludeSlotId) {
 
         if (!start.isBefore(end)) {
-            throw new InvalidSlotDataException("Start time must be before end time");
+            throw new InvalidDataException("Start time must be before end time");
         }
         List<AvailabilitySlot> existingSlots = availabilitySlotRepository.findByRestaurantIdAndAvailableDate(
                 restaurantId,
