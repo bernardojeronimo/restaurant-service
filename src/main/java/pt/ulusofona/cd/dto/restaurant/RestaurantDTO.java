@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RestaurantDTO {
+
+
     @NotBlank(message = "Restaurant name is required")
     @Size(min = 3, max = 100, message = "Restaurant name must be between 3 and 100 characters")
     private String restaurantName;
@@ -35,6 +37,6 @@ public class RestaurantDTO {
     private String city;
 
     @NotNull
-    private boolean isActive = true;
+    private boolean isActive;
 
 }

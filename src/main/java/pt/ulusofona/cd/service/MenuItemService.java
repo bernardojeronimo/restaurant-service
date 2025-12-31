@@ -30,26 +30,26 @@ public class MenuItemService {
     private final ReservationClient reservationClient;
 
     @Transactional
-    public MenuItem createMenuItem(MenuItemRequest request) {
-        if (!restaurantRepository.existsById(request.getRestaurantId())) {
-            throw new NotFoundException("Restaurant not found");
+    public MenuItem createMenuItem(UUID restaurantId,MenuItemRequest request) {
+        if (!restaurantRepository.existsById(restaurantId)) {
+            throw new NotFoundException("Restaurant not found with id: " + restaurantId);
         }
-        MenuItem menuItem = MenuItemMapper.toEntity(request);
+        MenuItem menuItem = MenuItemMapper.toEntity(restaurantId,request);
         return menuItemRepository.save(menuItem);
     }
 
-    public MenuItem getMenuItemById(UUID id) {
-        return menuItemRepository.findById(id)
+    public MenuItem getMenuItemById(UUID restaurantId, UUID id) {
+        return menuItemRepository.findByIdAndRestaurantId(id,restaurantId)
                 .orElseThrow(() -> new NotFoundException("MenuItem not found with id: " + id));
     }
 
-    public List<MenuItem> getAllMenuItems() {
-        return menuItemRepository.findAll();
+    public List<MenuItem> getAllMenuItems(UUID restaurantId) {
+        return menuItemRepository.findByRestaurantId(restaurantId);
     }
 
     @Transactional
-    public MenuItem updateMenuItem(UUID id, MenuItemRequest menuItemDetails) {
-        MenuItem menuItem = getMenuItemById(id);
+    public MenuItem updateMenuItem(UUID restaurantId, UUID id, MenuItemRequest menuItemDetails) {
+        MenuItem menuItem = getMenuItemById(restaurantId,id);
 
         menuItem.setMenuName(menuItemDetails.getMenuName());
         menuItem.setPrice(menuItemDetails.getPrice());
@@ -60,10 +60,7 @@ public class MenuItemService {
     }
 
     private MenuItem validateMenuItem(UUID restaurantId, UUID menuItemId) {
-        MenuItem item = menuItemRepository.findById(menuItemId)
-                .orElseThrow(() -> new NotFoundException(
-                        "MenuItem not found with ID: " + menuItemId
-                ));
+        MenuItem item = getMenuItemById(restaurantId,menuItemId);
 
         if (!item.getRestaurantId().equals(restaurantId)) {
             throw new InvalidDataException("MenuItem does not belong to this restaurant.");
@@ -91,6 +88,10 @@ public class MenuItemService {
 
     @Transactional
     public ReservationItemDTO reserveMenuItem(UUID restaurantId, ReserveMenuItemRequest request) {
+        if (!restaurantRepository.existsById(restaurantId)) {
+            throw new NotFoundException("Restaurant not found with id: " + restaurantId);
+        }
+
         // Validate menu item and reservation
         MenuItem item = validateMenuItem(restaurantId, request.getMenuItemId());
         validateReservation(restaurantId, request.getReservationId());
@@ -114,29 +115,33 @@ public class MenuItemService {
     }
 
 
-
     public List<ReservationItemDTO> getAllReservationItems(UUID id) {
+        if (!restaurantRepository.existsById(id)) {
+            throw new NotFoundException("Restaurant not found with id: " + id);
+        }
+
+
         List<ReservationItem> items = reservationItemRepository.findByReservationId(id);
 
         return items.stream().map(ReservationItemMapper::toDTO).toList();
     }
 
     @Transactional
-    public void deleteMenuItem(UUID id) {
-        MenuItem menuItem = getMenuItemById(id);
+    public void deleteMenuItem(UUID restaurantId, UUID id) {
+        MenuItem menuItem = getMenuItemById(restaurantId,id);
         menuItemRepository.delete(menuItem);
     }
 
     @Transactional
-    public MenuItem activateMenuItem(UUID id) {
-        MenuItem menuItem = getMenuItemById(id);
+    public MenuItem activateMenuItem(UUID restaurantId, UUID id) {
+        MenuItem menuItem = getMenuItemById(restaurantId,id);
         menuItem.setActive(true);
         return menuItemRepository.save(menuItem);
     }
 
     @Transactional
-    public MenuItem deactivateMenuItem(UUID id) {
-        MenuItem menuItem = getMenuItemById(id);
+    public MenuItem deactivateMenuItem(UUID restaurantId, UUID id) {
+        MenuItem menuItem = getMenuItemById(restaurantId, id);
         menuItem.setActive(false);
         return menuItemRepository.save(menuItem);
     }

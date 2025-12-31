@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.ulusofona.cd.dto.OccupySeatsRequest;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
-import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
 import pt.ulusofona.cd.exception.InvalidDataException;
 import pt.ulusofona.cd.exception.NotFoundException;
@@ -27,37 +26,37 @@ public class AvailabilitySlotService {
     private final RestaurantRepository restaurantRepository;
 
     @Transactional
-    public AvailabilitySlot createAvailabilitySlot(AvailabilitySlotRequest request) {
-        if (!restaurantRepository.existsById(request.getRestaurantId())) {
-            throw new NotFoundException("Restaurant not found");
+    public AvailabilitySlot createAvailabilitySlot(UUID restaurantId, AvailabilitySlotRequest request) {
+        if (!restaurantRepository.existsById(restaurantId)) {
+            throw new NotFoundException("Restaurant not found with id: " + restaurantId);
         }
         validateSlotAvailability(
-                request.getRestaurantId(),
+                restaurantId,
                 request.getAvailableDate(),
                 request.getStartTime(),
                 request.getEndTime(),
                 null
         );
-        AvailabilitySlot availabilitySlot = AvailabilitySlotMapper.toEntity(request);
+        AvailabilitySlot availabilitySlot = AvailabilitySlotMapper.toEntity(restaurantId, request);
         availabilitySlot.setSeatsAvailable(request.getCapacity());
         return availabilitySlotRepository.save(availabilitySlot);
     }
 
-    public AvailabilitySlot getAvailabilitySlotById(UUID id) {
-        return availabilitySlotRepository.findById(id)
+    public AvailabilitySlot getAvailabilitySlotById(UUID restaurantId, UUID id) {
+        return availabilitySlotRepository.findByIdAndRestaurantId(restaurantId, id)
                 .orElseThrow(() -> new NotFoundException("AvailabilitySlot not found with id: " + id));
     }
 
-    public List<AvailabilitySlot> getAllAvailabilitySlots() {
-        return availabilitySlotRepository.findAll();
+    public List<AvailabilitySlot> getAllAvailabilitySlots(UUID restaurantId) {
+        return availabilitySlotRepository.findAllByRestaurantId(restaurantId);
     }
 
     @Transactional
-    public AvailabilitySlot updateAvailabilitySlot(UUID id, AvailabilitySlotRequest availabilitySlotDetails) {
-        AvailabilitySlot availabilitySlot = getAvailabilitySlotById(id);
+    public AvailabilitySlot updateAvailabilitySlot(UUID restaurantId, UUID id, AvailabilitySlotRequest availabilitySlotDetails) {
+        AvailabilitySlot availabilitySlot = getAvailabilitySlotById(restaurantId,id);
 
         validateSlotAvailability(
-                availabilitySlotDetails.getRestaurantId(),
+                restaurantId,
                 availabilitySlotDetails.getAvailableDate(),
                 availabilitySlotDetails.getStartTime(),
                 availabilitySlotDetails.getEndTime(),
@@ -72,7 +71,7 @@ public class AvailabilitySlotService {
 
         availabilitySlot.setAvailableDate(availabilitySlotDetails.getAvailableDate());
         availabilitySlot.setCapacity(availabilitySlotDetails.getCapacity());
-        availabilitySlot.setSeatsAvailable(availabilitySlotDetails.getSeatsAvailable());
+        availabilitySlot.setSeatsAvailable(availabilitySlotDetails.getCapacity() - currentlyOccupied);
         availabilitySlot.setStartTime(availabilitySlotDetails.getStartTime());
         availabilitySlot.setEndTime(availabilitySlotDetails.getEndTime());
 
@@ -80,12 +79,12 @@ public class AvailabilitySlotService {
     }
 
     @Transactional
-    public void deleteAvailabilitySlot(UUID id) {
-        AvailabilitySlot AvailabilitySlot = getAvailabilitySlotById(id);
+    public void deleteAvailabilitySlot(UUID restaurantId, UUID id) {
+        AvailabilitySlot AvailabilitySlot = getAvailabilitySlotById(restaurantId, id);
         availabilitySlotRepository.delete(AvailabilitySlot);
     }
 
-    public List<AvailabilitySlotDTO> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
+    public List<AvailabilitySlot> getAvailabilitySlotsByDateAndPartySize(UUID restaurantId, LocalDate date, int partySize) {
         List<AvailabilitySlot> slots = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndSeatsAvailableGreaterThanEqual(
                 restaurantId,
                 date,
@@ -105,11 +104,11 @@ public class AvailabilitySlotService {
             }
         }
 
-        return slots.stream().map(AvailabilitySlotMapper::toDTO).toList();
+        return slots;
     }
 
     @Transactional
-    public void realiseSeats(UUID restaurantId, ReleaseSeatsRequest req) {
+    public AvailabilitySlot realiseSeats(UUID restaurantId, ReleaseSeatsRequest req) {
         AvailabilitySlot slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(
                         restaurantId,
                         req.getDate(),
@@ -131,11 +130,11 @@ public class AvailabilitySlotService {
         }
 
         slot.setSeatsAvailable(newSeats);
-        availabilitySlotRepository.save(slot);
+        return availabilitySlotRepository.save(slot);
     }
 
     @Transactional
-    public void occupySeats(UUID restaurantId, OccupySeatsRequest req) {
+    public AvailabilitySlot occupySeats(UUID restaurantId, OccupySeatsRequest req) {
         AvailabilitySlot slot = availabilitySlotRepository.findByRestaurantIdAndAvailableDateAndStartTime(
                         restaurantId,
                         req.getDate(),
@@ -157,7 +156,7 @@ public class AvailabilitySlotService {
         }
 
         slot.setSeatsAvailable(newSeats);
-        availabilitySlotRepository.save(slot);
+       return availabilitySlotRepository.save(slot);
     }
 
     private void validateSlotAvailability(UUID restaurantId, LocalDate date, LocalTime start, LocalTime end, UUID excludeSlotId) {

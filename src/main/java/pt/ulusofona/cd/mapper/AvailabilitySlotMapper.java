@@ -1,20 +1,21 @@
 package pt.ulusofona.cd.mapper;
 
-import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotDTO;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotRequest;
 import pt.ulusofona.cd.dto.availabilitySlot.AvailabilitySlotResponse;
 import pt.ulusofona.cd.model.AvailabilitySlot;
 
+import java.util.UUID;
+
 public class AvailabilitySlotMapper {
 
-    public static AvailabilitySlot toEntity(AvailabilitySlotRequest dto) {
+    public static AvailabilitySlot toEntity(UUID restaurantId, AvailabilitySlotRequest dto) {
         AvailabilitySlot s = new AvailabilitySlot();
         s.setAvailableDate(dto.getAvailableDate());
         s.setCapacity(dto.getCapacity());
         s.setSeatsAvailable(dto.getCapacity());
         s.setStartTime(dto.getStartTime());
         s.setEndTime(dto.getEndTime());
-        s.setRestaurantId(dto.getRestaurantId());
+        s.setRestaurantId(restaurantId);
         return s;
     }
 
@@ -28,17 +29,5 @@ public class AvailabilitySlotMapper {
         r.setEndTime(entity.getEndTime());
         r.setRestaurantId(entity.getRestaurantId());
         return r;
-    }
-
-    public static AvailabilitySlotDTO toDTO(AvailabilitySlot entity) {
-        AvailabilitySlotDTO dto = new AvailabilitySlotDTO();
-        dto.setId(entity.getId());
-        dto.setAvailableDate(entity.getAvailableDate());
-        dto.setCapacity(entity.getCapacity());
-        dto.setSeatsAvailable(entity.getSeatsAvailable());
-        dto.setStartTime(entity.getStartTime());
-        dto.setEndTime(entity.getEndTime());
-        dto.setRestaurantId(entity.getRestaurantId());
-        return dto;
     }
 }

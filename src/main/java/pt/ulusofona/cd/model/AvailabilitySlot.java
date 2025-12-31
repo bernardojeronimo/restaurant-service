@@ -2,6 +2,7 @@ package pt.ulusofona.cd.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,14 +28,17 @@ public class AvailabilitySlot {
 
     @NotNull(message = "Available date required")
     @Column(name = "date_abl", nullable = false)
+    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Date must be in the format YYYY-MM-DD")
     private LocalDate availableDate;
 
     @NotNull(message = "Start date required")
     @Column(name = "start_time", nullable = false)
+    @Pattern(regexp = "^([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)$", message = "Start time must be in the format HH:mm:ss")
     private LocalTime startTime;
 
     @NotNull(message = "End date required")
     @Column(name = "end_time", nullable = false)
+    @Pattern(regexp = "^([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)$", message = "End time must be in the format HH:mm:ss")
     private LocalTime endTime;
 
     @Min(0)

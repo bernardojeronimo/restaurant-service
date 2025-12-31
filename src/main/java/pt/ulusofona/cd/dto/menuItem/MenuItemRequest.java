@@ -13,9 +13,6 @@ import java.util.UUID;
 @Setter
 public class MenuItemRequest {
 
-    @NotNull(message = "Associated restaurant ID required")
-    private UUID restaurantId;
-
     @NotBlank(message = "Menu name required")
     @Size(min = 3, max = 100)
     private String menuName;

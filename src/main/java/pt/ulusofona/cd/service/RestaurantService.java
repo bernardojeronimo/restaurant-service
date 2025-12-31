@@ -7,6 +7,7 @@ import pt.ulusofona.cd.dto.OccupySeatsRequest;
 import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
 import pt.ulusofona.cd.dto.menuItem.reservationItem.ReservationItemDTO;
 import pt.ulusofona.cd.dto.menuItem.reservationItem.ReserveMenuItemRequest;
+import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.exception.NotFoundException;
 import pt.ulusofona.cd.mapper.RestaurantMapper;
@@ -22,7 +23,6 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
     private final AvailabilitySlotService availabilitySlotService;
-    private  final MenuItemService menuItemService;
 
     @Transactional
     public Restaurant createRestaurant(RestaurantRequest request) {
@@ -57,31 +57,13 @@ public class RestaurantService {
         return restaurantRepository.save(restaurant);
     }
 
-    public void releaseSeats(UUID id, ReleaseSeatsRequest req) {
+    public RestaurantDTO validadeActiveRestaurant(UUID id) {
         Restaurant restaurant = getRestaurantById(id);
         if (!restaurant.isActive()) {
-            throw new NotFoundException("Restaurant must be active");
+            throw new IllegalStateException("Restaurant is not active: " + id);
         }
-        availabilitySlotService.realiseSeats(id,req);
+        return RestaurantMapper.toDTO(restaurant);
     }
-
-    public void occupySeats(UUID id, OccupySeatsRequest req) {
-        Restaurant restaurant = getRestaurantById(id);
-        if (!restaurant.isActive()) {
-            throw new NotFoundException("Restaurant must be active");
-        }
-        availabilitySlotService.occupySeats(id,req);
-    }
-
-    @Transactional
-    public ReservationItemDTO reserveMenuItem(UUID id, ReserveMenuItemRequest request) {
-        Restaurant restaurant = getRestaurantById(id);
-        if (!restaurant.isActive()) {
-            throw new NotFoundException("Restaurant must be active");
-        }
-       return menuItemService.reserveMenuItem(id, request);
-    }
-
 
     @Transactional
     public void deleteRestaurant(UUID id) {

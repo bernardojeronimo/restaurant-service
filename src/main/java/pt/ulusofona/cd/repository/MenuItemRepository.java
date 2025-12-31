@@ -12,5 +12,6 @@ import java.util.UUID;
 
 @Repository
 public interface MenuItemRepository extends JpaRepository<MenuItem, UUID> {
-    List<MenuItem> findByIdAndRestaurantId(UUID id, UUID restaurantId);
+    List<MenuItem> findByRestaurantId(UUID restaurantId);
+    Optional<MenuItem> findByIdAndRestaurantId(UUID id, UUID restaurantId);
 }
