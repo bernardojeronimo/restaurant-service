@@ -56,7 +56,7 @@ public class AvailabilitySlotController {
         return ResponseEntity.ok(availability);
     }
 
-    @PostMapping("release")
+    @PostMapping("/release")
     public ResponseEntity<AvailabilitySlotResponse> releaseSeats(@PathVariable UUID restaurantId, @Valid @RequestBody ReleaseSeatsRequest req) {
         AvailabilitySlot slot = service.realiseSeats(restaurantId,req);
 
