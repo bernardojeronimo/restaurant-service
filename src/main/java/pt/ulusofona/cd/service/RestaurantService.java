@@ -83,8 +83,6 @@ public class RestaurantService {
     }
 
 
-
-
     @Transactional
     public void deleteRestaurant(UUID id) {
         Restaurant Restaurant = getRestaurantById(id);

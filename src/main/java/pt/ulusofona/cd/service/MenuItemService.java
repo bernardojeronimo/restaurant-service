@@ -59,34 +59,60 @@ public class MenuItemService {
         return menuItemRepository.save(menuItem);
     }
 
-    @Transactional
-    public ReservationItemDTO reserveMenuItem(UUID restaurantId, ReserveMenuItemRequest request) {
-
-        MenuItem item = menuItemRepository.findById(request.getMenuItemId())
+    private MenuItem validateMenuItem(UUID restaurantId, UUID menuItemId) {
+        MenuItem item = menuItemRepository.findById(menuItemId)
                 .orElseThrow(() -> new NotFoundException(
-                        "MenuItem not found with ID: " + request.getMenuItemId()
+                        "MenuItem not found with ID: " + menuItemId
                 ));
 
         if (!item.getRestaurantId().equals(restaurantId)) {
             throw new InvalidDataException("MenuItem does not belong to this restaurant.");
         }
 
-        // trocar feign client para obter reserva a partir do id do restaurante
-        ReservationDTO reservation = reservationClient.getReservationById(request.getReservationId().toString());
-        if (reservation == null) {
-            throw new NotFoundException("Reservation not found with ID: " + request.getReservationId());
-        }
-
         if (!item.isActive()) {
             throw new InvalidDataException("MenuItem is currently inactive.");
         }
 
-        ReservationItem reservationItem = ReservationItemMapper.toEntity(request, item);
+        return item;
+    }
+
+    private void validateReservation(UUID restaurantId, UUID reservationId) {
+        ReservationDTO reservation;
+        try {
+            reservation = reservationClient.getReservationById(reservationId.toString());
+        } catch (Exception e) {
+            throw new NotFoundException("Reservation not found with ID: " + reservationId);
+        }
+
+        if (!reservation.getRestaurantId().equals(restaurantId)) {
+            throw new InvalidDataException("This reservation belongs to another restaurant.");
+        }
+    }
+
+    @Transactional
+    public ReservationItemDTO reserveMenuItem(UUID restaurantId, ReserveMenuItemRequest request) {
+        // Validate menu item and reservation
+        MenuItem item = validateMenuItem(restaurantId, request.getMenuItemId());
+        validateReservation(restaurantId, request.getReservationId());
+
+        ReservationItem existingItem = reservationItemRepository.findByReservationIdAndMenuItemId(
+                request.getReservationId(),
+                request.getMenuItemId()
+        ).orElse(null);
+
+        ReservationItem reservationItem;
+        if (existingItem != null) {
+            reservationItem = existingItem;
+            reservationItem.setQuantity(existingItem.getQuantity() + request.getQuantity());
+        } else {
+            reservationItem = ReservationItemMapper.toEntity(request, item);
+        }
 
         reservationItemRepository.save(reservationItem);
 
         return ReservationItemMapper.toDTO(reservationItem);
     }
+
 
 
     public List<ReservationItemDTO> getAllReservationItems(UUID id) {
