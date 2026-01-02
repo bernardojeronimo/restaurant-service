@@ -8,13 +8,13 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
-@Table(name = "reservation_item")
+@Table(name = "order_item")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ReservationItem {
+public class OrderItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

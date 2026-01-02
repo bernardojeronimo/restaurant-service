@@ -7,8 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pt.ulusofona.cd.dto.menuItem.MenuItemRequest;
 import pt.ulusofona.cd.dto.menuItem.MenuItemResponse;
-import pt.ulusofona.cd.dto.menuItem.reservationItem.ReservationItemDTO;
-import pt.ulusofona.cd.dto.menuItem.reservationItem.ReserveMenuItemRequest;
 import pt.ulusofona.cd.mapper.MenuItemMapper;
 import pt.ulusofona.cd.model.MenuItem;
 import pt.ulusofona.cd.service.MenuItemService;
@@ -16,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/restaurants/{id}/menu-items")
+@RequestMapping("/api/v1/restaurants/{restaurantId}/menu-items")
 @RequiredArgsConstructor
 public class MenuItemController {
     private final MenuItemService service;
@@ -49,21 +47,6 @@ public class MenuItemController {
     public ResponseEntity<MenuItemResponse> update(@PathVariable UUID restaurantId, @PathVariable UUID id, @Valid @RequestBody MenuItemRequest request) {
         MenuItem updated = service.updateMenuItem(id,restaurantId,request);
         return ResponseEntity.ok(MenuItemMapper.toResponse(updated));
-    }
-
-    @PostMapping("/reserve")
-    public ResponseEntity<ReservationItemDTO> reserveMenuItem(
-            @PathVariable UUID restaurantId,
-            @Valid @RequestBody ReserveMenuItemRequest request
-    ) {
-        ReservationItemDTO reservationItemDTO = service.reserveMenuItem(restaurantId, request);
-        return ResponseEntity.ok(reservationItemDTO);
-    }
-
-    @GetMapping("/reserved")
-    public ResponseEntity<List<ReservationItemDTO>> getReservationItems(@PathVariable UUID restaurantId) {
-        List<ReservationItemDTO> items = service.getAllReservationItems(restaurantId);
-        return ResponseEntity.ok(items);
     }
 
     @DeleteMapping("/{id}")

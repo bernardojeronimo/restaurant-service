@@ -5,11 +5,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.UUID;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class RestaurantDTO {
 
+
+    private UUID id;
 
     @NotBlank(message = "Restaurant name is required")
     @Size(min = 3, max = 100, message = "Restaurant name must be between 3 and 100 characters")

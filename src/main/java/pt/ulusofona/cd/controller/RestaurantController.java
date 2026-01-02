@@ -23,8 +23,6 @@ import java.util.UUID;
 public class RestaurantController {
 
     private final RestaurantService service;
-    private final AvailabilitySlotService availabilitySlotService;
-    private final MenuItemService menuItemService;
 
     @PostMapping
     public ResponseEntity<RestaurantResponse> create(

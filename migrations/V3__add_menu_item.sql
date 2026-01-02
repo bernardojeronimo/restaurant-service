@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS menu_item (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     restaurant_id UUID NOT NULL,
-    menu_name VARCHAR(100) NOT NULL,
+    item_name VARCHAR(100) NOT NULL,
     description TEXT,
     price DECIMAL(10, 2) NOT NULL,
     currency CHAR(3) NOT NULL DEFAULT 'EUR',

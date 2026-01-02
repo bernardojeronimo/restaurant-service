@@ -43,7 +43,7 @@ public class AvailabilitySlotService {
     }
 
     public AvailabilitySlot getAvailabilitySlotById(UUID restaurantId, UUID id) {
-        return availabilitySlotRepository.findByIdAndRestaurantId(restaurantId, id)
+        return availabilitySlotRepository.findByIdAndRestaurantId(id,restaurantId)
                 .orElseThrow(() -> new NotFoundException("AvailabilitySlot not found with id: " + id));
     }
 

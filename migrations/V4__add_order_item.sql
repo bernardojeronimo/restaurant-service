@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS reservation_item (
+CREATE TABLE IF NOT EXISTS order_item (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     reservation_id UUID NOT NULL,
     menu_item_id UUID NOT NULL,

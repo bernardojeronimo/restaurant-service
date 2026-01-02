@@ -13,9 +13,9 @@ import java.util.UUID;
 @Setter
 public class MenuItemRequest {
 
-    @NotBlank(message = "Menu name required")
+    @NotBlank(message = "Menu item name required")
     @Size(min = 3, max = 100)
-    private String menuName;
+    private String menuItemName;
 
     private String description;
 

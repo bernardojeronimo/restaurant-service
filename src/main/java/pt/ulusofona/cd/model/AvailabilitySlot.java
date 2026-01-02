@@ -26,19 +26,16 @@ public class AvailabilitySlot {
     @Column(name = "restaurant_id", nullable = false, columnDefinition = "UUID")
     private UUID restaurantId;
 
-    @NotNull(message = "Available date required")
+    @NotNull(message = "Date must be in the format YYYY-MM-DD")
     @Column(name = "date_abl", nullable = false)
-    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Date must be in the format YYYY-MM-DD")
     private LocalDate availableDate;
 
-    @NotNull(message = "Start date required")
+    @NotNull(message = "Start time must be in the format HH:mm:ss")
     @Column(name = "start_time", nullable = false)
-    @Pattern(regexp = "^([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)$", message = "Start time must be in the format HH:mm:ss")
     private LocalTime startTime;
 
-    @NotNull(message = "End date required")
+    @NotNull(message = "Start time must be in the format HH:mm:ss")
     @Column(name = "end_time", nullable = false)
-    @Pattern(regexp = "^([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d)$", message = "End time must be in the format HH:mm:ss")
     private LocalTime endTime;
 
     @Min(0)

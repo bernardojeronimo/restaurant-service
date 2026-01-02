@@ -28,6 +28,8 @@ public class AvailabilitySlotMapper {
         r.setStartTime(entity.getStartTime());
         r.setEndTime(entity.getEndTime());
         r.setRestaurantId(entity.getRestaurantId());
+        r.setCreatedAt(entity.getCreatedAt());
+        r.setUpdatedAt(entity.getUpdatedAt());
         return r;
     }
 }

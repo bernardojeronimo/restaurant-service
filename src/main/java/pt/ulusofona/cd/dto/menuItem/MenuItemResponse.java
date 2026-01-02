@@ -11,7 +11,7 @@ import java.util.UUID;
 public class MenuItemResponse {
     private UUID id;
     private UUID restaurantId;
-    private String menuName;
+    private String menuItemName;
     private String description;
     private BigDecimal price;
     private String currency;

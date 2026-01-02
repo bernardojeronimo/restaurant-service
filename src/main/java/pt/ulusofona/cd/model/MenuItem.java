@@ -28,8 +28,8 @@ public class MenuItem {
 
     @NotBlank(message = "Menu name required")
     @Size(min = 3, max = 100)
-    @Column(name = "menu_name", nullable = false, length = 100)
-    private String menuName;
+    @Column(name = "item_name", nullable = false, length = 100)
+    private String menuItemName;
 
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;

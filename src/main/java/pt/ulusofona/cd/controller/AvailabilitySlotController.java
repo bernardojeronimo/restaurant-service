@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/restaurants/{id}/availability")
+@RequestMapping("/api/v1/restaurants/{restaurantId}/availability")
 @RequiredArgsConstructor
 public class AvailabilitySlotController {
     private final AvailabilitySlotService service;
@@ -41,18 +41,8 @@ public class AvailabilitySlotController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AvailabilitySlotResponse>> getAll(@PathVariable UUID restaurantId) {
-        List<AvailabilitySlot> AvailabilitySlots = service.getAllAvailabilitySlots(restaurantId);
-        List<AvailabilitySlotResponse> responseList = AvailabilitySlots.stream()
-                .map(AvailabilitySlotMapper::toResponse)
-                .toList();
-
-        return ResponseEntity.ok(responseList);
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<List<AvailabilitySlot>> getAvailability(@PathVariable UUID id, @RequestParam LocalDate date, @RequestParam int partySize){
-        List<AvailabilitySlot> availability = service.getAvailabilitySlotsByDateAndPartySize(id, date, partySize);
+    public ResponseEntity<List<AvailabilitySlot>> getAvailability(@PathVariable UUID restaurantId, @RequestParam LocalDate date, @RequestParam int partySize){
+        List<AvailabilitySlot> availability = service.getAvailabilitySlotsByDateAndPartySize(restaurantId, date, partySize);
         return ResponseEntity.ok(availability);
     }
 

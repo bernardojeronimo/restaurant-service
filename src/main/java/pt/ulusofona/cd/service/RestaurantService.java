@@ -3,10 +3,6 @@ package pt.ulusofona.cd.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pt.ulusofona.cd.dto.OccupySeatsRequest;
-import pt.ulusofona.cd.dto.ReleaseSeatsRequest;
-import pt.ulusofona.cd.dto.menuItem.reservationItem.ReservationItemDTO;
-import pt.ulusofona.cd.dto.menuItem.reservationItem.ReserveMenuItemRequest;
 import pt.ulusofona.cd.dto.restaurant.RestaurantDTO;
 import pt.ulusofona.cd.dto.restaurant.RestaurantRequest;
 import pt.ulusofona.cd.exception.NotFoundException;
@@ -57,12 +53,11 @@ public class RestaurantService {
         return restaurantRepository.save(restaurant);
     }
 
-    public RestaurantDTO validadeActiveRestaurant(UUID id) {
+    public void validateActiveRestaurant(UUID id) {
         Restaurant restaurant = getRestaurantById(id);
         if (!restaurant.isActive()) {
             throw new IllegalStateException("Restaurant is not active: " + id);
         }
-        return RestaurantMapper.toDTO(restaurant);
     }
 
     @Transactional

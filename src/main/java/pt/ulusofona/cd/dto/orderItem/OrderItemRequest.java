@@ -1,4 +1,4 @@
-package pt.ulusofona.cd.dto.menuItem.reservationItem;
+package pt.ulusofona.cd.dto.orderItem;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -9,13 +9,10 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class ReserveMenuItemRequest{
+public class OrderItemRequest {
 
     @NotNull(message = "MenuItem ID is required")
     private UUID menuItemId;
-
-    @NotNull(message = "Reservation ID is required")
-    private UUID reservationId;
 
     @Min(value = 1, message = "Quantity must be at least 1")
     private int quantity = 1;
