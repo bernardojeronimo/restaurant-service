@@ -20,7 +20,6 @@ import java.util.UUID;
 public class MenuItemService {
     private final MenuItemRepository menuItemRepository;
     private final RestaurantRepository restaurantRepository;
-    private final RestaurantService restaurantService;
 
     @Transactional
     public MenuItem createMenuItem(UUID restaurantId,MenuItemRequest request) {

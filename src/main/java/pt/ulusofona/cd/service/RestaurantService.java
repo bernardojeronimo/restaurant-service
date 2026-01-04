@@ -18,7 +18,6 @@ import java.util.UUID;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
-    private final AvailabilitySlotService availabilitySlotService;
 
     @Transactional
     public Restaurant createRestaurant(RestaurantRequest request) {
