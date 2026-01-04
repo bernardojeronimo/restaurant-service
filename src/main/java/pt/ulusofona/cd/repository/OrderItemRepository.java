@@ -13,4 +13,5 @@ import java.util.UUID;
 public interface OrderItemRepository extends JpaRepository<OrderItem, UUID> {
     Optional<OrderItem> findByReservationIdAndMenuItemId(UUID reservationId, UUID menuItemId);
     List<OrderItem> findByReservationId(UUID reservationId);
+    Optional<OrderItem> findByIdAndReservationId(UUID id, UUID reservationId);
 }

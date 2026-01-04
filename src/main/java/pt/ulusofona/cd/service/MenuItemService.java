@@ -45,7 +45,6 @@ public class MenuItemService {
 
         menuItem.setMenuItemName(menuItemDetails.getMenuItemName());
         menuItem.setPrice(menuItemDetails.getPrice());
-        menuItem.setCurrency(menuItemDetails.getCurrency());
         menuItem.setDescription(menuItemDetails.getDescription());
 
         return menuItemRepository.save(menuItem);

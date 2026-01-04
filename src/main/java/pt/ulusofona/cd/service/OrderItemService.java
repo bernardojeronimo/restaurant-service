@@ -74,4 +74,37 @@ public class OrderItemService {
 
         return orderItemRepository.findByReservationId(reservationId);
     }
+
+    public OrderItem getItemById(UUID restaurantId, UUID reservationId, UUID orderItemId) {
+        if (!restaurantRepository.existsById(restaurantId)) {
+            throw new NotFoundException("Restaurant not found with id: " + restaurantId);
+        }
+
+        return orderItemRepository.findByIdAndReservationId(orderItemId, reservationId)
+                .orElseThrow(() -> new NotFoundException(
+                        "OrderItem not found with id: " + orderItemId + " for reservation: " + reservationId
+                ));
+    }
+
+    @Transactional
+    public void deleteOrderItem(UUID restaurantId, UUID reservationId, UUID orderItemId, int quantityToRemove) {
+
+        if (quantityToRemove <= 0) {
+            throw new InvalidDataException("quantity must be greater than 0");
+        }
+
+        validateReservation(restaurantId, reservationId);
+
+        OrderItem item = getItemById(restaurantId, reservationId, orderItemId);
+
+        int currentQty = item.getQuantity();
+
+        if (quantityToRemove >= currentQty) {
+            orderItemRepository.delete(item);
+            return;
+        }
+
+        item.setQuantity(currentQty - quantityToRemove);
+        orderItemRepository.save(item);
+    }
 }

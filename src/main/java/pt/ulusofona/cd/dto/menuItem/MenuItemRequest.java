@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -22,9 +21,5 @@ public class MenuItemRequest {
     @NotNull(message = "Price required")
     @DecimalMin(value = "0.0", inclusive = true, message = "Price must be a positive number")
     private BigDecimal price;
-
-    @NotBlank(message = "Currency is required")
-    @Size(min = 3, max = 3)
-    private String currency = "EUR";
 
 }

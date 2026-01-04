@@ -14,7 +14,6 @@ public class MenuItemMapper {
         s.setMenuItemName(dto.getMenuItemName());
         s.setDescription(dto.getDescription());
         s.setPrice(dto.getPrice());
-        s.setCurrency(dto.getCurrency());
         return s;
     }
 
